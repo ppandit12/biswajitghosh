@@ -1,8 +1,11 @@
 import React from 'react';
-import { SITE_INFO } from '../data/siteData';
-import Icon3D from '../components/Icon3D';
+import { useContent } from '../lib/content';
+import Icon3D from './Icon3D';
+import RichText from './RichText';
 
-export default function ContactPage() {
+export default function ContactInfo({ eyebrow, heading }) {
+  const { site } = useContent();
+
   return (
     <section
       className="page_head"
@@ -18,14 +21,14 @@ export default function ContactPage() {
           }}
         >
           <div>
-            <p className="big_bushy_monobrow">CONTACT {SITE_INFO.fullName.toUpperCase()}</p>
+            <p className="big_bushy_monobrow"><RichText text={eyebrow} /></p>
             <h1 className="heading_xxl" style={{ marginTop: 14, marginBottom: 32 }}>
-              LET’S <span className="accent">DO THIS</span>
+              <RichText text={heading} />
             </h1>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               <a
-                href={SITE_INFO.phoneHref}
+                href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}
                 style={{
                   fontSize: 'clamp(24px, 3vw, 40px)',
                   fontWeight: 500,
@@ -33,11 +36,11 @@ export default function ContactPage() {
                   textUnderlineOffset: 6,
                 }}
               >
-                {SITE_INFO.phone}
+                {site.phone}
               </a>
 
               <a
-                href={SITE_INFO.emailHref}
+                href={`mailto:${site.email}`}
                 style={{
                   fontSize: 'clamp(20px, 2.4vw, 32px)',
                   fontWeight: 500,
@@ -47,11 +50,11 @@ export default function ContactPage() {
                   wordBreak: 'break-word',
                 }}
               >
-                {SITE_INFO.email}
+                {site.email}
               </a>
 
               <p style={{ margin: '6px 0 0', fontSize: 18, opacity: 0.85 }}>
-                {SITE_INFO.addressLine1} · {SITE_INFO.addressLine2}
+                {site.addressLine1} · {site.addressLine2}
               </p>
             </div>
           </div>

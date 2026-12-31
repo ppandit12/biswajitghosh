@@ -1,23 +1,39 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { SITE_INFO } from '../data/siteData';
+import { useContent, sendEnquiry } from '../lib/content';
 import Icon3D from './Icon3D';
+import RichText from './RichText';
 
 export default function FooterCTA() {
+  const { site, footer } = useContent();
   const [form, setForm] = useState({
     name: '',
     company: '',
     email: '',
     phone: '',
     message: '',
+    website: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const phoneHref = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
+  const emailHref = `mailto:${site.email}`;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim()) return;
-    setSubmitted(true);
+    if (!form.name.trim() || !form.email.trim() || sending) return;
+    setSending(true);
+    setError('');
+    try {
+      await sendEnquiry(form);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -25,21 +41,17 @@ export default function FooterCTA() {
       <div className="maxwidth">
         <div className="cta_wrap">
           <div className="cta_content">
-            <p className="big_bushy_monobrow">ALRIGHT, TIME FOR A CALL-TO-ACTION</p>
+            <p className="big_bushy_monobrow"><RichText text={footer.eyebrow} /></p>
             <h2 className="heading_xxl">
-              LET’S CUT
-              <br />
-              <span className="accent">AWESOME</span>
-              <br />
-              TOGETHER!
+              <RichText text={footer.heading} />
             </h2>
 
             {submitted ? (
               <div className="cta_success">
-                <strong>Message received!</strong> Thanks {form.name} — Biswajit will get back to you
+                <strong>Message received!</strong> Thanks {form.name} — {site.fullName.split(' ')[0]} will get back to you
                 at <strong>{form.email}</strong> shortly. Or reach out directly at{' '}
-                <a href={SITE_INFO.phoneHref} style={{ textDecoration: 'underline' }}>
-                  {SITE_INFO.phone}
+                <a href={phoneHref} style={{ textDecoration: 'underline' }}>
+                  {site.phone}
                 </a>
                 .
               </div>
@@ -77,12 +89,27 @@ export default function FooterCTA() {
                 />
                 <textarea
                   className="cta_field cta_textarea"
-                  placeholder="How can we collaborate? (Campaign film, newsroom cut, motion graphics, AI visuals...)"
+                  placeholder={footer.messagePlaceholder}
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                 />
-                <button type="submit" className="button cta_submit">
-                  Send it <ArrowRight size={18} />
+                <input
+                  className="cta_trap"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+                {error && (
+                  <p className="cta_error" role="alert">
+                    {error} You can also email <a href={emailHref}>{site.email}</a>.
+                  </p>
+                )}
+                <button type="submit" className="button cta_submit" disabled={sending}>
+                  {sending ? 'Sending…' : footer.buttonLabel} <ArrowRight size={18} />
                 </button>
               </form>
             )}
@@ -112,44 +139,39 @@ export default function FooterCTA() {
         <div className="footer_cols">
           <div>
             <p className="big_bushy_monobrow">SAY HELLO</p>
-            <a href={SITE_INFO.phoneHref}>{SITE_INFO.phone}</a>
-            <a href={SITE_INFO.emailHref}>{SITE_INFO.email}</a>
+            <a href={phoneHref}>{site.phone}</a>
+            <a href={emailHref}>{site.email}</a>
           </div>
           <div>
             <p className="big_bushy_monobrow">LOCATION</p>
-            <p>{SITE_INFO.addressLine1}</p>
-            <p>{SITE_INFO.addressLine2}</p>
+            <p>{site.addressLine1}</p>
+            <p>{site.addressLine2}</p>
           </div>
           <div>
             <p className="big_bushy_monobrow">EXPERIENCE</p>
-            <p>I-PAC Associate (1 Year)</p>
-            <p>Freelance (6 Months)</p>
-            <p>TMC – Mamata Banerjee</p>
+            {footer.experience.map((line, i) => <p key={i}>{line}</p>)}
           </div>
           <div>
             <p className="big_bushy_monobrow">EDUCATION</p>
-            <p>{SITE_INFO.education.degree}</p>
-            <p>{SITE_INFO.education.university}</p>
+            <p>{site.education.degree}</p>
+            <p>{site.education.university}</p>
             <p>
-              {SITE_INFO.education.years} · GPA {SITE_INFO.education.gpa}
+              {site.education.years} · GPA {site.education.gpa}
             </p>
           </div>
           <div>
             <p className="big_bushy_monobrow">TOOLS &amp; SKILLS</p>
-            <p>Premiere Pro</p>
-            <p>After Effects</p>
-            <p>Photoshop · AI Artist</p>
+            {footer.skills.map((line, i) => <p key={i}>{line}</p>)}
           </div>
         </div>
 
         {/* Footer Bottom */}
         <div className="footer_bottom">
           <Link to="/" className="site_logo" style={{ justifyContent: 'center' }}>
-            <span className="brand_script">{SITE_INFO.brandScript}</span>
+            <span className="brand_script">{site.brandScript}</span>
           </Link>
           <div className="footer_legal">
-            © 2026 {SITE_INFO.fullName}. All rights reserved · Crafted in Kolkata with Premiere Pro,
-            After Effects &amp; Caffeine
+            {footer.legal}
           </div>
           <div className="footer_links">
             <Link to="/services#video-editing">Video Editing</Link>

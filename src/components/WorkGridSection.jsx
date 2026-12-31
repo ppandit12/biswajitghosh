@@ -1,21 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { CASE_STUDIES } from '../data/siteData';
+import { useContent } from '../lib/content';
 import TileVisual from './TileVisual';
 
-export default function WorkGridSection({ items = CASE_STUDIES, showExploreButton = true }) {
+export default function WorkGridSection({ items, showExploreButton = true }) {
+  const { caseStudies } = useContent();
+
   return (
     <section className="work_band" aria-label="Featured work">
       <div className="tiles_wrap">
         <div className="tiles">
-          {items.map((item) => (
+          {(items || caseStudies).map((item) => (
             <Link
               key={item.slug}
               to={`/case-study/${item.slug}`}
               className={`tile ${item.gridClass}`}
             >
-              <TileVisual slug={item.slug} />
+              <TileVisual slug={item.slug} image={item.image} />
               <div className="tile_scrim" />
               <div className="tile_tint" style={{ background: item.tint }} />
               <div className="tile_inner">

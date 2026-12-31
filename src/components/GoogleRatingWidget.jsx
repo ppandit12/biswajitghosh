@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { REVIEWS, SITE_INFO } from '../data/siteData';
+import { useContent } from '../lib/content';
 
 export default function GoogleRatingWidget({ hidden }) {
+  const { site, reviews } = useContent();
   const [open, setOpen] = useState(false);
 
-  if (hidden) return null;
+  if (hidden || !site.showRatingWidget || !reviews.length) return null;
 
   return (
     <div className="mkr">
@@ -14,11 +15,11 @@ export default function GoogleRatingWidget({ hidden }) {
         <div className="mkr_panel" role="dialog" aria-label="Client Reviews">
           <div className="mkr_panel_head">
             <div>
-              <div style={{ fontWeight: 800, fontSize: 16 }}>{SITE_INFO.fullName}</div>
+              <div style={{ fontWeight: 800, fontSize: 16 }}>{site.fullName}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                 <span style={{ fontWeight: 800 }}>5.0</span>
                 <span className="mkr_stars">★★★★★</span>
-                <span style={{ color: '#5b6784' }}>{REVIEWS.length} reviews</span>
+                <span style={{ color: '#5b6784' }}>{reviews.length} reviews</span>
               </div>
             </div>
             <button
@@ -51,8 +52,8 @@ export default function GoogleRatingWidget({ hidden }) {
           </div>
 
           <div className="mkr_panel_list">
-            {REVIEWS.map((r) => (
-              <div key={r.name} className="mkr_item">
+            {reviews.map((r, i) => (
+              <div key={i} className="mkr_item">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                   <div className="mkr_avatar">{r.name.charAt(0)}</div>
                   <div>
@@ -70,7 +71,7 @@ export default function GoogleRatingWidget({ hidden }) {
             ))}
           </div>
 
-          <div className="mkr_panel_foot">Verified Collaborations · {SITE_INFO.addressLine1}</div>
+          <div className="mkr_panel_foot">Verified Collaborations · {site.addressLine1}</div>
         </div>
       )}
 

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
-import { NAV_LINKS, FUN_FACTS, SITE_INFO } from '../data/siteData';
+import { useContent } from '../lib/content';
+import { SmartLink } from './RichText';
 
 export default function HeaderNav({ onNavToggle }) {
+  const { nav, funFacts, site } = useContent();
   const [open, setOpen] = useState(false);
   const [factIndex, setFactIndex] = useState(0);
   const location = useLocation();
@@ -21,14 +23,14 @@ export default function HeaderNav({ onNavToggle }) {
   }, [open, onNavToggle]);
 
   const nextFact = () => {
-    setFactIndex((prev) => (prev + 1) % FUN_FACTS.length);
+    setFactIndex((prev) => (prev + 1) % funFacts.length);
   };
 
   return (
     <>
       <header className="site_header">
-        <Link to="/" className="site_logo" aria-label={`${SITE_INFO.fullName} — Home`}>
-          <span className="brand_script">{SITE_INFO.brandScript}</span>
+        <Link to="/" className="site_logo" aria-label={`${site.fullName} — Home`}>
+          <span className="brand_script">{site.brandScript}</span>
         </Link>
       </header>
 
@@ -49,34 +51,34 @@ export default function HeaderNav({ onNavToggle }) {
       <nav className={`nav_overlay ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link to="/" className="site_logo" onClick={() => setOpen(false)}>
-            <span className="brand_script">{SITE_INFO.brandScript}</span>
+            <span className="brand_script">{site.brandScript}</span>
           </Link>
         </div>
 
         <div className="nav_center">
           <ul className="nav_menu">
-            {NAV_LINKS.map((item) => {
+            {nav.map((item, i) => {
               const active = location.pathname === item.to;
               return (
-                <li key={item.to}>
-                  <Link
+                <li key={i}>
+                  <SmartLink
                     to={item.to}
                     className={active ? 'is-active' : ''}
                     onClick={() => setOpen(false)}
                   >
                     {item.label}
-                  </Link>
-                  {item.subLinks && (
+                  </SmartLink>
+                  {item.subLinks.length > 0 && (
                     <div className="nav_submenu">
-                      {item.subLinks.map((sub) => (
-                        <Link
-                          key={sub.to}
+                      {item.subLinks.map((sub, j) => (
+                        <SmartLink
+                          key={j}
                           to={sub.to}
                           className="nav_pill"
                           onClick={() => setOpen(false)}
                         >
                           {sub.label}
-                        </Link>
+                        </SmartLink>
                       ))}
                     </div>
                   )}
@@ -86,18 +88,18 @@ export default function HeaderNav({ onNavToggle }) {
           </ul>
         </div>
 
-        <div className="nav_fact">
-          <div>{FUN_FACTS[factIndex]}</div>
+        {funFacts.length > 0 && <div className="nav_fact">
+          <div>{funFacts[factIndex % funFacts.length]}</div>
           <div className="nav_fact_meta">
             <span>
-              Random fun fact {factIndex + 1} of {FUN_FACTS.length}
+              Random fun fact {(factIndex % funFacts.length) + 1} of {funFacts.length}
             </span>
             <button type="button" className="fact_btn" onClick={nextFact}>
               <RefreshCw size={13} />
               Another one
             </button>
           </div>
-        </div>
+        </div>}
       </nav>
     </>
   );

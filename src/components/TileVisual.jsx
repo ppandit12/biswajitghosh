@@ -1,11 +1,14 @@
 import React from 'react';
+import { mediaUrl } from '../lib/content';
 
 /**
  * Rich, layered editorial backdrops for each portfolio tile with authentic
  * video-editing & broadcast motifs (SMPTE timecodes, safe frames, waveforms,
  * timelines, LUT color wheels, and kinetic depth lighting).
  */
-export default function TileVisual({ slug }) {
+export default function TileVisual({ slug, image }) {
+  if (image) return <img className="tile_bg tile_photo" src={mediaUrl(image)} alt="" loading="lazy" />;
+
   const configs = {
     'tmc-west-bengal': {
       bg: 'radial-gradient(circle at 74% 26%, #ff9f1c 0%, #c85514 22%, #0a4d8c 54%, #03152e 100%)',

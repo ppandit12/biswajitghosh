@@ -3,11 +3,8 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import HeaderNav from './components/HeaderNav';
 import GoogleRatingWidget from './components/GoogleRatingWidget';
 import FooterCTA from './components/FooterCTA';
-import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import WorkPage from './pages/WorkPage';
-import ServicesPage from './pages/ServicesPage';
-import ContactPage from './pages/ContactPage';
+import Sections from './components/Sections';
+import { ContentProvider } from './lib/content';
 import CaseStudyPage from './pages/CaseStudyPage';
 
 function ScrollToTop() {
@@ -36,13 +33,13 @@ function AppShell() {
       <HeaderNav onNavToggle={setNavOpen} />
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/work" element={<WorkPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/" element={<Sections key="home" page="home" />} />
+          <Route path="/about" element={<Sections key="about" page="about" />} />
+          <Route path="/work" element={<Sections key="work" page="work" />} />
+          <Route path="/services" element={<Sections key="services" page="services" />} />
+          <Route path="/contact" element={<Sections key="contact" page="contact" />} />
           <Route path="/case-study/:slug" element={<CaseStudyPage />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<Sections key="home" page="home" />} />
         </Routes>
       </main>
       <FooterCTA />
@@ -54,7 +51,9 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppShell />
+      <ContentProvider>
+        <AppShell />
+      </ContentProvider>
     </BrowserRouter>
   );
 }

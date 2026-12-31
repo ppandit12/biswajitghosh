@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import Icon3D from './Icon3D';
 
-export default function Hero() {
+export default function Hero({ headline, script, name, tagline }) {
   const canvasRef = useRef(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
@@ -67,7 +67,7 @@ export default function Hero() {
   });
 
   return (
-    <section className="hero" aria-label="Storytelling, cut daily">
+    <section className="hero" aria-label={`${headline} ${script}`}>
       <canvas ref={canvasRef} className="hero_canvas" />
 
       {/* Organic Liquid Splash Backdrop */}
@@ -136,12 +136,12 @@ export default function Hero() {
 
       {/* Center 3D Chrome Display Headline */}
       <div className="hero_center" style={px(8)}>
-        <h1 className="hero_chrome_text">STORYTELLING</h1>
-        <div className="hero_lime_script">cut daily</div>
+        <h1 className="hero_chrome_text">{headline}</h1>
+        <div className="hero_lime_script">{script}</div>
         <div className="hero_sub_pill">
-          <span>BISWAJIT GHOSH</span>
+          <span>{name}</span>
           <span style={{ color: 'var(--cyan)' }}>·</span>
-          <span>VIDEO EDITOR &amp; MOTION ARTIST</span>
+          <span>{tagline}</span>
         </div>
       </div>
 

@@ -1,19 +1,22 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { CASE_STUDIES } from '../data/siteData';
+import { useContent } from '../lib/content';
+import VideoEmbed from '../components/VideoEmbed';
 import TileVisual from '../components/TileVisual';
 import WorkGridSection from '../components/WorkGridSection';
 
 export default function CaseStudyPage() {
   const { slug } = useParams();
-  const project = CASE_STUDIES.find((c) => c.slug === slug) || CASE_STUDIES[0];
-  const related = CASE_STUDIES.filter((c) => c.slug !== project.slug).slice(0, 3);
+  const { caseStudies, site } = useContent();
+  const project = caseStudies.find((c) => c.slug === slug) || caseStudies[0];
+  if (!project) return <Navigate to="/work" replace />;
+  const related = caseStudies.filter((c) => c.slug !== project.slug).slice(0, 3);
 
   return (
     <>
       <section className="case_hero">
-        <TileVisual slug={project.slug} />
+        <TileVisual slug={project.slug} image={project.image} />
         <div className="case_hero_scrim" />
         <div className="maxwidth" style={{ position: 'relative', zIndex: 3 }}>
           <Link
@@ -39,6 +42,14 @@ export default function CaseStudyPage() {
           <div className="tags">{project.categories.join(' · ')}</div>
         </div>
       </section>
+
+      {project.video && (
+        <section className="case_module_dark">
+          <div className="maxwidth">
+            <VideoEmbed url={project.video} title={project.title} />
+          </div>
+        </section>
+      )}
 
       <section className="case_module_white">
         <div className="maxwidth">
@@ -119,7 +130,7 @@ export default function CaseStudyPage() {
               </ul>
               <div style={{ marginTop: 28 }}>
                 <Link to="/contact" className="button">
-                  Book Biswajit for a similar project <ArrowRight size={18} />
+                  Book {site.fullName.split(' ')[0]} for a similar project <ArrowRight size={18} />
                 </Link>
               </div>
             </div>
