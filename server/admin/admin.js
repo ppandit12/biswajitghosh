@@ -336,32 +336,100 @@ function account(body) {
     }, 'Sign out')));
 }
 
+let stopLogin = () => {}; // removes the login page's pointer listener
+
 function login() {
   state = null;
+  stopLogin();
+  const art = (id) => document.getElementById(id).content.cloneNode(true);
   const email = h('input', { id: 'email', type: 'email', autocomplete: 'username', required: true });
   const password = h('input', { id: 'password', type: 'password', autocomplete: 'current-password', required: true });
   const error = h('p', { class: 'error', role: 'alert', hidden: true });
-  app.replaceChildren(h('form', {
+  const button = h('button', { class: 'primary' }, 'Sign in');
+  const peek = h('button', {
+    type: 'button', class: 'peek', 'aria-pressed': 'false', 'aria-label': 'Show password',
+    onclick: () => {
+      const show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      peek.textContent = show ? 'Hide' : 'Show';
+      peek.setAttribute('aria-pressed', String(show));
+      password.focus();
+      react();
+    },
+  }, 'Show');
+  const form = h('form', {
     class: 'login',
     onsubmit: async (e) => {
       e.preventDefault();
       error.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Signing in…';
       try {
         await api('POST', '/login', { email: email.value, password: password.value });
-        await start();
-      } catch (err) { error.textContent = err.message; error.hidden = false; }
+        mood('happy');
+        await Promise.all([start(), new Promise((done) => { setTimeout(done, still ? 0 : 700); })]);
+        stopLogin();
+        render();
+      } catch (err) {
+        error.textContent = err.message;
+        error.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Sign in';
+        mood('sad');
+        password.select();
+      }
     },
   },
-  h('h1', {}, 'Website CMS'),
+  art('login-tv'),
+  h('h1', {}, 'Welcome back'),
+  h('p', { class: 'muted' }, 'Sign in to edit your website.'),
   h('div', { class: 'field' }, h('label', { htmlFor: 'email' }, 'Email'), email),
-  h('div', { class: 'field' }, h('label', { htmlFor: 'password' }, 'Password'), password),
+  h('div', { class: 'field' }, h('label', { htmlFor: 'password' }, 'Password'), h('div', { class: 'secret' }, password, peek)),
   error,
-  h('button', { class: 'primary' }, 'Sign in')));
+  button);
+  const page = h('div', { class: 'welcome' }, art('login-art'), h('span', { class: 'brand' }, 'Biswajit.'), form);
+
+  // The TV watches the pointer and the email field, and looks away from the password.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tv = form.querySelector('.tv');
+  const pupils = tv.querySelectorAll('.pupil');
+  const floats = page.querySelectorAll('.float');
+  const look = (x, y) => pupils.forEach((p) => { p.style.transform = `translate(${x * 4}px, ${y * 4}px)`; });
+  const mood = (name) => {
+    tv.classList.remove('sad', 'happy');
+    void tv.getBoundingClientRect(); // restarts the animation if the mood repeats
+    if (name) tv.classList.add(name);
+  };
+  const react = () => {
+    const secret = document.activeElement === password;
+    tv.classList.toggle('shy', secret && password.type === 'password');
+    tv.classList.toggle('wink', secret && password.type === 'text');
+    if (document.activeElement === email) look(Math.min(email.value.length / 14, 2) - 1, 1);
+    else if (secret) look(0, 1);
+  };
+  form.addEventListener('focusin', react);
+  form.addEventListener('focusout', () => setTimeout(react));
+  form.addEventListener('input', () => { mood(); react(); });
+
+  const onMove = (e) => {
+    const box = tv.getBoundingClientRect();
+    const dx = e.clientX - (box.left + box.width * 0.42);
+    const dy = e.clientY - (box.top + box.height * 0.55);
+    const far = Math.max(Math.hypot(dx, dy), 60);
+    look(dx / far, dy / far);
+    if (still) return;
+    const mx = (e.clientX / innerWidth - 0.5) * 2;
+    const my = (e.clientY / innerHeight - 0.5) * 2;
+    floats.forEach((f) => { f.style.translate = `${mx * f.dataset.depth}px ${my * f.dataset.depth}px`; });
+  };
+  window.addEventListener('pointermove', onMove);
+  stopLogin = () => window.removeEventListener('pointermove', onMove);
+
+  app.replaceChildren(page);
   email.focus();
 }
 
 async function start() {
   state = await api('GET', '/start');
-  render();
 }
-start().catch((err) => { login(); if (err.status !== 401) toast(err.message, true); });
+start().then(render).catch((err) => { login(); if (err.status !== 401) toast(err.message, true); });
